@@ -1,0 +1,73 @@
+#!/bin/bash
+# This is guest user data, never a script for the local workstation.
+# The gateway image must provide swanctl/charon and the vici plugin.
+set -euo pipefail
+umask 077
+# strongSwan from the Amazon Linux repository (reachable through the VPC path).
+dnf install -y -q strongswan >/dev/null 2>&1 || true
+install -d -m 700 /etc/swanctl/depi-private
+cat >/etc/sysctl.d/80-depi-gateway.conf <<'CONF'
+net.ipv4.ip_forward=1
+net.ipv4.conf.all.send_redirects=0
+net.ipv4.conf.default.send_redirects=0
+net.ipv4.conf.all.rp_filter=2
+net.ipv4.conf.default.rp_filter=2
+CONF
+sysctl -p /etc/sysctl.d/80-depi-gateway.conf
+cat >/etc/swanctl/swanctl.conf <<'CONF'
+connections {
+%{ for name, peer in { primary = peer1, standby = peer2 } ~}
+    depi-${name} {
+        version = 2
+        remote_addrs = ${peer}
+        encap = yes
+        mobike = no
+        proposals = aes256-sha256-modp2048
+        dpd_delay = 30s
+        local {
+            auth = psk
+            id = ${outside_id}
+        }
+        remote {
+            auth = psk
+            id = ${peer}
+        }
+        children {
+            depi-${name}-net {
+                local_ts = ${site_cidr}
+                remote_ts = ${main_net}
+                esp_proposals = aes256-sha256-modp2048
+                start_action = none
+                dpd_action = clear
+            }
+        }
+    }
+%{ endfor ~}
+}
+# Separate root-only operator input. No key is embedded in Terraform user data.
+include /etc/swanctl/depi-private/*.conf
+CONF
+cat >/usr/local/sbin/depi-lan-route <<'ROUTE'
+#!/bin/bash
+set -euo pipefail
+lan_dev=$(ip -o -4 addr show | awk -v wanted='${inside_ip}' '{split($4, a, "/"); if (a[1] == wanted) {print $2; exit}}')
+test -n "$lan_dev"
+ip route replace '${branch_net}' via '${inside_gw}' dev "$lan_dev"
+ROUTE
+chmod 700 /usr/local/sbin/depi-lan-route
+cat >/etc/systemd/system/depi-lan-route.service <<'UNIT'
+[Unit]
+Description=Return cleartext branch traffic through the inside interface
+Wants=network-online.target
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/depi-lan-route
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now depi-lan-route.service
+# Intentionally do not start a child SA until both peer-specific PSKs have
+# been delivered privately and the authorized lab operator selects one tunnel.

@@ -1,0 +1,66 @@
+#!/bin/bash
+# First-boot setup for the DEPI demo instance.
+# Installs the PostgreSQL driver from the Amazon Linux repo (reached through
+# the S3 gateway endpoint), fetches the RDS-managed credential over the private
+# Secrets Manager interface endpoint, and starts the web service.
+set -euo pipefail
+
+dnf install -y -q python3-psycopg2
+
+install -d -m 0750 /opt/depi-api /etc/depi-api
+id depiapp >/dev/null 2>&1 || useradd --system --home-dir /opt/depi-api --shell /sbin/nologin depiapp
+
+SECRET=$(aws secretsmanager get-secret-value \
+  --region ${region} \
+  --secret-id ${secret_arn} \
+  --query SecretString --output text)
+
+DB_USER=$(printf '%s' "$SECRET" | python3 -c 'import json,sys; print(json.load(sys.stdin)["username"])')
+DB_PASS=$(printf '%s' "$SECRET" | python3 -c 'import json,sys; print(json.load(sys.stdin)["password"])')
+unset SECRET
+
+cat >/etc/depi-api/db.env <<ENV
+DB_HOST=${db_host}
+DB_PORT=${db_port}
+DB_NAME=${db_name}
+DB_USER=$DB_USER
+DB_PASS=$DB_PASS
+ENV
+unset DB_USER DB_PASS
+
+chown root:depiapp /etc/depi-api/db.env
+chmod 0640 /etc/depi-api/db.env
+
+cat >/opt/depi-api/server.py <<'APPSERVER'
+${server_py}
+APPSERVER
+chown root:depiapp /opt/depi-api/server.py
+chmod 0640 /opt/depi-api/server.py
+
+cat >/etc/systemd/system/depi-api.service <<'UNIT'
+[Unit]
+Description=DEPI demo site (PostgreSQL backed)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=depiapp
+Group=depiapp
+EnvironmentFile=/etc/depi-api/db.env
+ExecStart=/usr/bin/python3 -I -B /opt/depi-api/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadOnlyPaths=/etc/depi-api
+IPAddressDeny=169.254.169.254/32
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now depi-api.service amazon-ssm-agent.service
