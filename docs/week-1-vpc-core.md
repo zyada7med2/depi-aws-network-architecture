@@ -1,9 +1,9 @@
 # Week 1: VPC Core Architecture & Security Foundation
 
-> **Scope:** This document covers **Week 1 deliverables only**.
-> The complete multi-phase target design (Transit Gateway, hybrid connectivity, edge
-> security, observability) is specified in
-> [`architecture/README.md`](../architecture/README.md) and is **not** implemented in Week 1.
+> **Scope:** Week 1 deliverables.
+> Later milestones (Transit Gateway, hybrid connectivity, edge security, observability) are
+> specified in [`architecture/README.md`](../architecture/README.md).
+> The values below match the implementation in [`terraform/lab/network.tf`](../../terraform/lab/network.tf).
 
 ## 🎯 Objectives
 - Build a production-grade VPC with high availability across 2 Availability Zones.
@@ -28,32 +28,32 @@ The third octet encodes the **tier**; the fourth octet encodes the **Availabilit
 | `20–29` | Isolated data |
 | `250–255` | Transit (Transit Gateway attachment) |
 
-Fourth octet: `0` = AZ-A, `1` = AZ-B, `2` = AZ-C (reserved).
+Fourth octet: `1` = AZ-A, `2` = AZ-B, `0` and `3` remain free for a third zone.
 
 ### Week 1 Subnets
 
-| Tier | AZ-A | AZ-B | AZ-C (reserved) | Default route |
-| :--- | :--- | :--- | :--- | :--- |
-| **Public** | `10.0.0.0/24` | `10.0.1.0/24` | `10.0.2.0/24` | `0.0.0.0/0` → IGW |
-| **Private App** | `10.0.10.0/24` | `10.0.11.0/24` | `10.0.12.0/24` | `0.0.0.0/0` → NAT (same AZ) |
-| **Isolated Data** | `10.0.20.0/24` | `10.0.21.0/24` | `10.0.22.0/24` | none |
+| Tier | AZ-A (`us-east-1a`) | AZ-B (`us-east-1b`) | Default route |
+| :--- | :--- | :--- | :--- |
+| **Public** | `10.0.1.0/24` | `10.0.2.0/24` | `0.0.0.0/0` → IGW |
+| **Private App** | `10.0.11.0/24` | `10.0.12.0/24` | `0.0.0.0/0` → NAT in the same zone |
+| **Isolated Data** | `10.0.21.0/24` | `10.0.22.0/24` | none |
 
-> The AZ-C blocks are reserved up front so a third Availability Zone can be added later
-> without renumbering anything.
+> `10.0.0.0/24`, `10.0.10.0/24` and `10.0.20.0/24` are left free so a third zone can be added
+> later without renumbering anything.
 
 ---
 
 ## 🔀 Week 1 Management Access (SSM)
 
-Week 1 deploys **no VPC Endpoints**. Engineers reach private instances with
-`aws ssm start-session`, and the SSM agent reaches the public SSM service endpoints
-(`ssm`, `ssmmessages`, `ec2messages`) **through the NAT Gateway** on TCP 443.
+Engineers reach private instances with `aws ssm start-session`. The SSM agent never listens
+for inbound connections; it dials outward.
 
 - No SSH/RDP ports are opened anywhere. No SSH keys. No bastion host.
-- Interface VPC Endpoints — which would let SSM work with no NAT internet egress at all —
-  are a **Week 2** deliverable in the Shared Services VPC.
-- Instances still require an IAM instance profile carrying the
-  `AmazonSSMManagedInstanceCore` policy; correct networking alone is not sufficient.
+- Private interface endpoints for `ssm` and `ssmmessages` are created inside the application
+  subnets with private DNS enabled, so the agent reaches the service without using the NAT.
+- Instances require an IAM instance profile granting Session Manager registration and the
+  messaging channels. A correct network path alone is not sufficient — permission, path and a
+  running agent are three separate requirements.
 
 ---
 
@@ -61,21 +61,21 @@ Week 1 deploys **no VPC Endpoints**. Engineers reach private instances with
 
 | Security Group | Ingress From | Ingress Ports | Egress |
 | :--- | :--- | :--- | :--- |
-| **`sg-alb`** | `0.0.0.0/0` | TCP 80 | → `sg-app` TCP 8080 |
-| **`sg-app`** | `sg-alb` ONLY | TCP 8080 | TCP 443 → AWS SSM prefix lists (via NAT) |
+| **`sg-alb`** | CloudFront origin-facing addresses | TCP 80, 443 | → `sg-app` TCP 8080 |
+| **`sg-app`** | `sg-alb` ONLY | TCP 8080 | TCP 443 → endpoint group and S3 prefix list |
 | **`sg-data`** | `sg-app` ONLY | TCP 5432 (Postgres) | None |
 
 **Notes**
-- HTTPS (TCP 443) ingress, ACM certificates, Route 53, and CloudFront are **Week 3**
-  deliverables and are deliberately absent here.
-- `sg-app` egress is restricted to TCP 443 toward the AWS-managed prefix lists for
-  `ssm`, `ssmmessages`, and `ec2messages` — not `0.0.0.0/0`.
+- The load balancer keeps a direct HTTPS listener on 443 with a generated certificate, and a
+  plain HTTP listener on 80 that only CloudFront's address range may use.
+- `sg-app` egress is restricted to TCP 443 toward the endpoint security group and the S3
+  managed prefix list — not `0.0.0.0/0`.
 - The Isolated Data tier has no egress and no route to the internet.
 
 ---
 
 ## 🧪 Verification & Acceptance Criteria
-- [ ] HTTP traffic reaches the ALB on port 80.
+- [ ] HTTP traffic from CloudFront reaches the load balancer on port 80; direct HTTPS works on 443.
 - [ ] Direct internet inbound to the App servers is completely blocked.
 - [ ] Database instances cannot initiate any outbound traffic to the public internet.
 - [ ] Engineers connect to private EC2 instances via `aws ssm start-session` with no SSH keys.

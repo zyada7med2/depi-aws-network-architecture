@@ -1,9 +1,8 @@
 # Architecture Specification & Network Design
 
-> **Status: Target State (multi-phase).** This document specifies the *complete* intended
-> architecture across all four sprints. Only the **Week 1** subset is implemented so far —
-> see [`docs/week-1-vpc-core.md`](../docs/week-1-vpc-core.md) for what is actually built.
-> Anything marked _(Week N)_ below is design intent, not a deployed resource.
+> **Status: implemented.** This document specifies the complete architecture, and all four
+> milestones now exist in code under [`terraform/lab/`](../terraform/lab/). Where a detail below
+> differs from the implementation, the Terraform is authoritative.
 
 This directory contains the network design, CIDR address allocation plan, and routing policies
 for the **Secure AWS Network Architecture & Hybrid Connectivity** capstone project.
