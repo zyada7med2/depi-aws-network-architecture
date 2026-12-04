@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="100%" height="100%">
+  <defs>
+    <style>
+      .hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 22px; fill: #ffffff; }
+      .box-hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 15px; fill: #1e293b; }
+      .sub-hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 13px; fill: #334155; }
+      .txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #475569; }
+      .txt-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: bold; fill: #0f172a; }
+      .tag { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: bold; fill: #ffffff; }
+    </style>
+    <filter id="boxShadow" x="-3%" y="-3%" width="106%" height="106%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="850" fill="#f8fafc"/>
+
+  <!-- Top Banner -->
+  <rect x="0" y="0" width="1200" height="70" fill="#232f3e"/>
+  <text x="40" y="42" class="hdr">DEPI AWS Capstone Project: Detailed VPC Architecture</text>
+  <text x="880" y="42" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="14" fill="#ff9900">Diagram 2: Primary Workload VPC (10.0.0.0/16)</text>
+
+  <!-- Outer VPC Container -->
+  <rect x="40" y="90" width="1120" height="730" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#boxShadow)"/>
+  <rect x="40" y="90" width="1120" height="42" rx="12" fill="#e2e8f0"/>
+  <text x="60" y="117" class="box-hdr">☁️ Amazon VPC: depi-network-sec-dev-vpc (CIDR: 10.0.0.0/16 | Region: us-east-1)</text>
+
+  <!-- Internet Gateway & NAT Section -->
+  <g transform="translate(60, 145)">
+    <!-- IGW -->
+    <rect width="320" height="60" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="15" y="26" class="sub-hdr" fill="#047857">🌐 Internet Gateway (igw-main)</text>
+    <text x="15" y="46" class="txt">Attached to VPC | Default route target for Public Route Table</text>
+
+    <!-- Public Route Table Box -->
+    <rect x="350" y="0" width="350" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="15" y="24" transform="translate(350,0)" class="sub-hdr">📋 Public Route Table (public-rt)</text>
+    <text x="15" y="44" transform="translate(350,0)" class="txt">• 10.0.0.0/16 ➔ Local | • 0.0.0.0/0 ➔ igw-main</text>
+
+    <!-- NAT EIP Note -->
+    <rect x="730" y="0" width="350" height="60" rx="8" fill="#fffbeb" stroke="#f59e0b"/>
+    <text x="15" y="24" transform="translate(730,0)" class="sub-hdr" fill="#b45309">⚡ Elastic IP (nat-eip) + NAT Gateway</text>
+    <text x="15" y="44" transform="translate(730,0)" class="txt">Provisioned in Public Subnet AZ-A | Outbound only for App tier</text>
+  </g>
+
+  <!-- Availability Zone A Box -->
+  <g transform="translate(60, 225)">
+    <rect width="525" height="460" rx="10" fill="#f8fafc" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect width="525" height="32" rx="10" fill="#dbeafe"/>
+    <text x="15" y="22" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="13" fill="#1e40af">📍 Availability Zone 1: us-east-1a</text>
+
+    <!-- Public Subnet AZ-A -->
+    <g transform="translate(15, 45)">
+      <rect width="495" height="90" rx="6" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+      <rect width="495" height="24" fill="#ecfdf5"/>
+      <text x="10" y="17" class="sub-hdr" fill="#065f46">Public Subnet AZ-A: 10.0.0.0/24 (public-sn-1)</text>
+      <text x="10" y="42" class="txt">• Resources: Application Load Balancer ENI (alb-az-a)</text>
+      <text x="10" y="58" class="txt">• NAT Gateway: nat-gw-a (EIP attached)</text>
+      <text x="10" y="74" class="txt-bold" fill="#047857">Route: 0.0.0.0/0 ➔ igw-main | Auto-assign Public IP: Enabled</text>
+    </g>
+
+    <!-- Private App Subnet AZ-A -->
+    <g transform="translate(15, 145)">
+      <rect width="495" height="110" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+      <rect width="495" height="24" fill="#eff6ff"/>
+      <text x="10" y="17" class="sub-hdr" fill="#1e40af">Private App Subnet AZ-A: 10.0.10.0/24 (private-app-sn-1)</text>
+      <text x="10" y="42" class="txt">• Resources: Compute EC2 instances (Docker/App Server)</text>
+      <text x="10" y="58" class="txt">• Security Group: sg-app (Ingress ONLY from sg-alb on :8080)</text>
+      <text x="10" y="74" class="txt">• Admin Access: Zero SSH keys. AWS SSM Session Manager only</text>
+      <text x="10" y="94" class="txt-bold" fill="#1d4ed8">Route: 0.0.0.0/0 ➔ nat-gw-a (Outbound internet only)</text>
+    </g>
+
+    <!-- Isolated Database Subnet AZ-A -->
+    <g transform="translate(15, 265)">
+      <rect width="495" height="100" rx="6" fill="#ffffff" stroke="#ef4444" stroke-width="1.5"/>
+      <rect width="495" height="24" fill="#fef2f2"/>
+      <text x="10" y="17" class="sub-hdr" fill="#991b1b">Isolated Data Subnet AZ-A: 10.0.20.0/24 (isolated-db-sn-1)</text>
+      <text x="10" y="42" class="txt">• Resources: Amazon RDS PostgreSQL (Primary Master Node)</text>
+      <text x="10" y="58" class="txt">• Security Group: sg-database (TCP 5432 ONLY from sg-app)</text>
+      <text x="10" y="74" class="txt-bold" fill="#b91c1c">Route: Local only (10.0.0.0/16). NO default route. Air-gapped!</text>
+    </g>
+
+    <!-- Transit Attachment Subnet AZ-A -->
+    <g transform="translate(15, 375)">
+      <rect width="495" height="70" rx="6" fill="#fffbeb" stroke="#f59e0b"/>
+      <text x="10" y="20" class="sub-hdr" fill="#92400e">Transit Subnet AZ-A: 10.0.250.0/24 (tgw-attachment-sn-a)</text>
+      <text x="10" y="40" class="txt">Dedicated ENI for AWS Transit Gateway Spoke Attachment</text>
+      <text x="10" y="56" class="txt">Routes corporate traffic (192.168.0.0/16) and Shared Services</text>
+    </g>
+  </g>
+
+  <!-- Availability Zone B Box -->
+  <g transform="translate(615, 225)">
+    <rect width="525" height="460" rx="10" fill="#f8fafc" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect width="525" height="32" rx="10" fill="#dbeafe"/>
+    <text x="15" y="22" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="13" fill="#1e40af">📍 Availability Zone 2: us-east-1b</text>
+
+    <!-- Public Subnet AZ-B -->
+    <g transform="translate(15, 45)">
+      <rect width="495" height="90" rx="6" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+      <rect width="495" height="24" fill="#ecfdf5"/>
+      <text x="10" y="17" class="sub-hdr" fill="#065f46">Public Subnet AZ-B: 10.0.1.0/24 (public-sn-2)</text>
+      <text x="10" y="42" class="txt">• Resources: Application Load Balancer ENI (alb-az-b)</text>
+      <text x="10" y="58" class="txt">• Multi-AZ redundancy for High Availability</text>
+      <text x="10" y="74" class="txt-bold" fill="#047857">Route: 0.0.0.0/0 ➔ igw-main | Auto-assign Public IP: Enabled</text>
+    </g>
+
+    <!-- Private App Subnet AZ-B -->
+    <g transform="translate(15, 145)">
+      <rect width="495" height="110" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+      <rect width="495" height="24" fill="#eff6ff"/>
+      <text x="10" y="17" class="sub-hdr" fill="#1e40af">Private App Subnet AZ-B: 10.0.11.0/24 (private-app-sn-2)</text>
+      <text x="10" y="42" class="txt">• Resources: Compute EC2 instances (Secondary AZ replica)</text>
+      <text x="10" y="58" class="txt">• Security Group: sg-app (Ingress ONLY from sg-alb on :8080)</text>
+      <text x="10" y="74" class="txt">• Management via SSM Session Manager</text>
+      <text x="10" y="94" class="txt-bold" fill="#1d4ed8">Route: 0.0.0.0/0 ➔ nat-gw-a (dev) / nat-gw-b (prod HA)</text>
+    </g>
+
+    <!-- Isolated Database Subnet AZ-B -->
+    <g transform="translate(15, 265)">
+      <rect width="495" height="100" rx="6" fill="#ffffff" stroke="#ef4444" stroke-width="1.5"/>
+      <rect width="495" height="24" fill="#fef2f2"/>
+      <text x="10" y="17" class="sub-hdr" fill="#991b1b">Isolated Data Subnet AZ-B: 10.0.21.0/24 (isolated-db-sn-2)</text>
+      <text x="10" y="42" class="txt">• Resources: Amazon RDS Multi-AZ Standby Replica</text>
+      <text x="10" y="58" class="txt">• Security Group: sg-database (TCP 5432 from App tier only)</text>
+      <text x="10" y="74" class="txt-bold" fill="#b91c1c">Route: Local only (10.0.0.0/16). NO default route. Air-gapped!</text>
+    </g>
+
+    <!-- Transit Attachment Subnet AZ-B -->
+    <g transform="translate(15, 375)">
+      <rect width="495" height="70" rx="6" fill="#fffbeb" stroke="#f59e0b"/>
+      <text x="10" y="20" class="sub-hdr" fill="#92400e">Transit Subnet AZ-B: 10.0.251.0/24 (tgw-attachment-sn-b)</text>
+      <text x="10" y="40" class="txt">Secondary ENI for AWS Transit Gateway Multi-AZ Redundancy</text>
+      <text x="10" y="56" class="txt">Guarantees zero downtime during AZ failover</text>
+    </g>
+  </g>
+
+  <!-- Bottom Reservation Banner: AZ-C Reserved -->
+  <g transform="translate(60, 700)">
+    <rect width="1080" height="105" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="6,4"/>
+    <text x="20" y="26" class="sub-hdr" fill="#475569">🔒 Pre-allocated &amp; Reserved Subnet Range for AZ-C (Expansion Readiness):</text>
+    <text x="20" y="50" class="txt">• Public AZ-C: 10.0.2.0/24 | • Private App AZ-C: 10.0.12.0/24 | • Isolated Data AZ-C: 10.0.22.0/24 | • Transit AZ-C: 10.0.252.0/24</text>
+    <text x="20" y="74" class="txt">• Strict Allocation Rule: Third Octet encodes Tier (0-9: Pub, 10-19: App, 20-29: DB, 250-255: TGW). Fourth octet: 0=AZ-A, 1=AZ-B, 2=AZ-C.</text>
+    <text x="20" y="94" class="txt-bold" fill="#334155">Benefit: Zero CIDR overlaps and seamless addition of a third Availability Zone without redesigning the network.</text>
+  </g>
+
+</svg>

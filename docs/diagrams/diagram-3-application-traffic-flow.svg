@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="100%" height="100%">
+  <defs>
+    <style>
+      .hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 22px; fill: #ffffff; }
+      .box-hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 15px; fill: #1e293b; }
+      .step-hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 13px; fill: #1e40af; }
+      .txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #475569; }
+      .txt-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: bold; fill: #0f172a; }
+      .flow-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: bold; fill: #2563eb; }
+      .ret-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: bold; fill: #16a34a; }
+    </style>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="850" fill="#f8fafc"/>
+
+  <!-- Top Banner -->
+  <rect x="0" y="0" width="1200" height="70" fill="#232f3e"/>
+  <text x="40" y="42" class="hdr">DEPI AWS Capstone Project: End-to-End Application Traffic Flow</text>
+  <text x="890" y="42" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="14" fill="#ff9900">Diagram 3: Ingress &amp; Egress Pathways</text>
+
+  <!-- Flow Legend -->
+  <rect x="40" y="85" width="1120" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+  <line x1="60" y1="105" x2="110" y2="105" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <text x="120" y="109" class="txt-bold" fill="#2563eb">Inbound Client Request Path (Blue)</text>
+  <line x1="380" y1="105" x2="430" y2="105" stroke="#16a34a" stroke-width="3" stroke-dasharray="5,3" marker-end="url(#arrowGreen)"/>
+  <text x="440" y="109" class="txt-bold" fill="#16a34a">Outbound Response Path (Green Dashed)</text>
+  <text x="750" y="109" class="txt">• Zero Direct Inbound Internet to App or DB Tiers</text>
+
+  <!-- Step 1: Internet Client -->
+  <g transform="translate(40, 145)">
+    <rect width="180" height="180" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+    <rect width="180" height="30" rx="10" fill="#f1f5f9"/>
+    <text x="12" y="20" class="box-hdr">👤 1. Public Users</text>
+    <text x="12" y="55" class="txt">• Browser / Mobile Clients</text>
+    <text x="12" y="75" class="txt">• https://app.example.com</text>
+    <text x="12" y="95" class="txt">• DNS Query to Route 53</text>
+    <text x="12" y="115" class="txt">• Global Edge Anycast</text>
+    <rect x="12" y="135" width="156" height="30" rx="4" fill="#dbeafe"/>
+    <text x="20" y="155" class="txt-bold" fill="#1e40af">DNS &amp; TLS Handshake</text>
+  </g>
+
+  <!-- Step 2: Edge Protection (CloudFront + WAF) -->
+  <g transform="translate(260, 145)">
+    <rect width="210" height="180" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+    <rect width="210" height="30" rx="10" fill="#ffe4e6"/>
+    <text x="12" y="20" class="box-hdr" fill="#be123c">🛡️ 2. Edge CDN &amp; WAF</text>
+    <text x="12" y="50" class="txt-bold">CloudFront Edge (PoP)</text>
+    <text x="12" y="66" class="txt">• TLS 1.3 Termination</text>
+    <text x="12" y="82" class="txt">• Static Asset Caching</text>
+    <text x="12" y="102" class="txt-bold">AWS WAF v2 Inspection</text>
+    <text x="12" y="118" class="txt">• OWASP Top 10 filter</text>
+    <text x="12" y="134" class="txt">• SQLi &amp; XSS blocked (403)</text>
+    <text x="12" y="150" class="txt">• Custom Header to origin</text>
+    <text x="12" y="166" class="txt-bold" fill="#b91c1c">Shield Standard: DDoS Drop</text>
+  </g>
+
+  <!-- Step 3: Internet Gateway & Public ALB -->
+  <g transform="translate(510, 145)">
+    <rect width="210" height="180" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <rect width="210" height="30" rx="10" fill="#d1fae5"/>
+    <text x="12" y="20" class="box-hdr" fill="#047857">⚖️ 3. Ingress ALB Tier</text>
+    <text x="12" y="50" class="txt-bold">Internet Gateway (IGW)</text>
+    <text x="12" y="66" class="txt">• Ingress entry to VPC</text>
+    <text x="12" y="86" class="txt-bold">Application Load Balancer</text>
+    <text x="12" y="102" class="txt">• Deployed in Public Subnets</text>
+    <text x="12" y="118" class="txt">• Security Group: sg-alb</text>
+    <text x="12" y="134" class="txt">• Accepts: Port 80 / 443</text>
+    <text x="12" y="150" class="txt">• Verifies CloudFront Secret Header</text>
+    <text x="12" y="166" class="txt">• Health Checks on /healthz</text>
+  </g>
+
+  <!-- Step 4: Private Application Tier -->
+  <g transform="translate(760, 145)">
+    <rect width="200" height="180" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="200" height="30" rx="10" fill="#dbeafe"/>
+    <text x="12" y="20" class="box-hdr" fill="#1d4ed8">💻 4. Private App Tier</text>
+    <text x="12" y="50" class="txt-bold">EC2 Instances (Docker)</text>
+    <text x="12" y="66" class="txt">• In Private App Subnets</text>
+    <text x="12" y="82" class="txt">• No Public IP Addresses</text>
+    <text x="12" y="102" class="txt-bold">Security Group: sg-app</text>
+    <text x="12" y="118" class="txt">• Ingress ONLY from sg-alb:8080</text>
+    <text x="12" y="134" class="txt">• Port 22 SSH completely BLOCKED</text>
+    <text x="12" y="150" class="txt">• SSM Agent connects via NAT</text>
+    <text x="12" y="166" class="txt">• Processes business logic</text>
+  </g>
+
+  <!-- Step 5: Isolated Database Tier -->
+  <g transform="translate(1000, 145)">
+    <rect width="160" height="180" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+    <rect width="160" height="30" rx="10" fill="#fee2e2"/>
+    <text x="12" y="20" class="box-hdr" fill="#b91c1c">🗄️ 5. Database</text>
+    <text x="12" y="50" class="txt-bold">Amazon RDS</text>
+    <text x="12" y="66" class="txt">• PostgreSQL Engine</text>
+    <text x="12" y="82" class="txt">• Multi-AZ Replication</text>
+    <text x="12" y="102" class="txt-bold">Security: sg-database</text>
+    <text x="12" y="118" class="txt">• Port 5432 from sg-app</text>
+    <text x="12" y="134" class="txt">• ZERO Internet Route</text>
+    <text x="12" y="150" class="txt">• Complete Data Isolation</text>
+    <text x="12" y="166" class="txt">• KMS Encrypted Storage</text>
+  </g>
+
+  <!-- Connectors between Top Boxes -->
+  <path d="M 220 235 L 260 235" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <path d="M 470 235 L 510 235" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <path d="M 720 235 L 760 235" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <path d="M 960 235 L 1000 235" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
+
+  <!-- Return Paths (Green Dashed) -->
+  <path d="M 1000 255 L 960 255" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowGreen)"/>
+  <path d="M 760 255 L 720 255" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowGreen)"/>
+  <path d="M 510 255 L 470 255" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowGreen)"/>
+  <path d="M 260 255 L 220 255" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowGreen)"/>
+
+  <!-- Bottom Detailed Flow Narrative & Explanations -->
+  <g transform="translate(40, 360)">
+    <rect width="1120" height="450" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect width="1120" height="34" rx="10" fill="#f8fafc"/>
+    <text x="20" y="23" class="box-hdr">Detailed Step-by-Step Packet Traversal &amp; Security Validation Matrix</text>
+
+    <!-- Table Header -->
+    <rect x="20" y="45" width="1080" height="30" fill="#232f3e"/>
+    <text x="35" y="65" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="12" fill="#ffffff">Step</text>
+    <text x="75" y="65" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="12" fill="#ffffff">Source ➔ Target</text>
+    <text x="250" y="65" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="12" fill="#ffffff">Port / Protocol</text>
+    <text x="375" y="65" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="12" fill="#ffffff">Security Check &amp; Enforcement Action</text>
+    <text x="820" y="65" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="12" fill="#ffffff">Network Route Utilized</text>
+
+    <!-- Row 1 -->
+    <rect x="20" y="75" width="1080" height="42" fill="#f8fafc"/>
+    <text x="35" y="100" class="txt-bold">1</text>
+    <text x="75" y="100" class="txt-bold">Client ➔ CloudFront</text>
+    <text x="250" y="100" class="txt">HTTPS (TCP 443)</text>
+    <text x="375" y="100" class="txt">Route 53 DNS resolution. Anycast routing to nearest AWS Edge PoP.</text>
+    <text x="820" y="100" class="txt">Public Internet Backbone</text>
+
+    <!-- Row 2 -->
+    <rect x="20" y="117" width="1080" height="42" fill="#ffffff"/>
+    <text x="35" y="142" class="txt-bold">2</text>
+    <text x="75" y="142" class="txt-bold">CloudFront ➔ WAF</text>
+    <text x="250" y="142" class="txt">Inline Inspection</text>
+    <text x="375" y="142" class="txt">WAF inspects payload: CommonRuleSet, SQLiRuleSet, Rate Limit (&lt;300/5m).</text>
+    <text x="820" y="142" class="txt">AWS Edge Inline Engine</text>
+
+    <!-- Row 3 -->
+    <rect x="20" y="159" width="1080" height="42" fill="#f8fafc"/>
+    <text x="35" y="184" class="txt-bold">3</text>
+    <text x="75" y="184" class="txt-bold">CloudFront ➔ ALB</text>
+    <text x="250" y="184" class="txt">HTTPS/HTTP (443/80)</text>
+    <text x="375" y="184" class="txt">sg-alb allows ingress from CloudFront. Validates X-Custom-Header secret.</text>
+    <text x="820" y="184" class="txt">Internet Gateway (igw-main)</text>
+
+    <!-- Row 4 -->
+    <rect x="20" y="201" width="1080" height="42" fill="#ffffff"/>
+    <text x="35" y="226" class="txt-bold">4</text>
+    <text x="75" y="226" class="txt-bold">ALB ➔ EC2 App</text>
+    <text x="250" y="226" class="txt">HTTP (TCP 8080)</text>
+    <text x="375" y="226" class="txt">sg-app allows ingress ONLY from sg-alb ID. Blocks all direct internet packets.</text>
+    <text x="820" y="226" class="txt">VPC Local Route (10.0.0.0/16)</text>
+
+    <!-- Row 5 -->
+    <rect x="20" y="243" width="1080" height="42" fill="#f8fafc"/>
+    <text x="35" y="268" class="txt-bold">5</text>
+    <text x="75" y="268" class="txt-bold">EC2 App ➔ RDS DB</text>
+    <text x="250" y="268" class="txt">TCP 5432 (Postgres)</text>
+    <text x="375" y="268" class="txt">sg-database allows ingress ONLY from sg-app ID. Zero internet route.</text>
+    <text x="820" y="268" class="txt">VPC Local Route (Isolated)</text>
+
+    <!-- Row 6 -->
+    <rect x="20" y="285" width="1080" height="42" fill="#ffffff"/>
+    <text x="35" y="310" class="txt-bold">6</text>
+    <text x="75" y="310" class="txt-bold">RDS DB ➔ EC2 App</text>
+    <text x="250" y="310" class="txt">Stateful Return</text>
+    <text x="375" y="310" class="txt">Security Groups are stateful; return query traffic automatically permitted.</text>
+    <text x="820" y="310" class="txt">VPC Local Route</text>
+
+    <!-- Row 7 -->
+    <rect x="20" y="327" width="1080" height="42" fill="#f8fafc"/>
+    <text x="35" y="352" class="txt-bold">7</text>
+    <text x="75" y="352" class="txt-bold">App ➔ ALB ➔ Client</text>
+    <text x="250" y="352" class="txt">Stateful HTTP 200</text>
+    <text x="375" y="352" class="txt">JSON response or rendered view returned through reverse proxy and CDN.</text>
+    <text x="820" y="352" class="txt">Return path through IGW</text>
+
+    <!-- Management Note Banner -->
+    <g transform="translate(20, 375)">
+      <rect width="1080" height="60" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+      <text x="15" y="22" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="12" fill="#1e40af">🔒 Out-of-Band Administrative Traffic (AWS Systems Manager):</text>
+      <text x="15" y="44" class="txt">DevOps Engineers execute commands via `aws ssm start-session`. The EC2 instance connects to SSM public endpoints via NAT Gateway over TCP 443. In Week 2, traffic shifts entirely to PrivateLink Interface Endpoints in the Shared Services VPC. SSH port 22 remains permanently closed.</text>
+    </g>
+  </g>
+
+</svg>

@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="100%" height="100%">
+  <defs>
+    <style>
+      .hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 22px; fill: #ffffff; }
+      .box-hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 15px; fill: #1e293b; }
+      .sub-hdr { font-family: 'Segoe UI', Arial, sans-serif; font-weight: bold; font-size: 13px; fill: #0f172a; }
+      .txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #475569; }
+      .txt-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: bold; fill: #0f172a; }
+      .pill { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; font-weight: bold; fill: #ffffff; }
+      .rt-hdr { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: bold; fill: #1e40af; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="850" fill="#f8fafc"/>
+
+  <!-- Top Banner -->
+  <rect x="0" y="0" width="1200" height="70" fill="#232f3e"/>
+  <text x="40" y="42" class="hdr">DEPI AWS Capstone Project: Hybrid Connectivity &amp; Transit Gateway Routing</text>
+  <text x="910" y="42" font-family="'Segoe UI', Arial, sans-serif" font-weight="bold" font-size="14" fill="#ff9900">Diagram 5: Hub-and-Spoke VPN</text>
+
+  <!-- Left: Corporate Data Center (On-Premises) -->
+  <g transform="translate(40, 95)">
+    <rect width="300" height="715" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect width="300" height="34" rx="10" fill="#059669"/>
+    <text x="15" y="23" class="pill" font-size="13">🏢 CORPORATE ON-PREMISES</text>
+
+    <g transform="translate(15, 50)">
+      <rect width="270" height="100" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+      <text x="12" y="24" class="sub-hdr" fill="#065f46">Corporate Enterprise Network</text>
+      <text x="12" y="44" class="txt-bold">CIDR: 192.168.0.0/16</text>
+      <text x="12" y="64" class="txt">• Enterprise Active Directory / LDAP</text>
+      <text x="12" y="80" class="txt">• Internal Developer Workstations</text>
+
+      <!-- Customer Gateway -->
+      <rect x="0" y="120" width="270" height="130" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="12" y="24" transform="translate(0,120)" class="sub-hdr">Customer Gateway (CGW)</text>
+      <text x="12" y="46" transform="translate(0,120)" class="txt">• Public IP: 203.0.113.12 (simulated)</text>
+      <text x="12" y="66" transform="translate(0,120)" class="txt">• Appliance: StrongSwan / Cisco ISR</text>
+      <text x="12" y="86" transform="translate(0,120)" class="txt">• BGP Autonomous System: ASN 65000</text>
+      <text x="12" y="106" transform="translate(0,120)" class="txt">• Manages dual IPSec tunnels</text>
+
+      <!-- Local Routing Table Box -->
+      <rect x="0" y="270" width="270" height="150" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="12" y="24" transform="translate(0,270)" class="sub-hdr">On-Premises Route Policy</text>
+      <text x="12" y="46" transform="translate(0,270)" class="txt">• 192.168.0.0/16 ➔ Internal LAN</text>
+      <text x="12" y="66" transform="translate(0,270)" class="txt">• 10.0.10.0/24 ➔ IPsec Tunnel (App AZ-A)</text>
+      <text x="12" y="86" transform="translate(0,270)" class="txt">• 10.0.11.0/24 ➔ IPsec Tunnel (App AZ-B)</text>
+      <text x="12" y="106" transform="translate(0,270)" class="txt">• 10.1.10.0/24 ➔ IPsec Tunnel (Endpoints)</text>
+      <text x="12" y="126" transform="translate(0,270)" class="txt-bold" fill="#b91c1c">• 10.0.20-21.0/24 ➔ DISALLOWED (No DB route)</text>
+
+      <!-- VPN Health Monitor -->
+      <rect x="0" y="440" width="270" height="90" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+      <text x="12" y="24" transform="translate(0,440)" class="sub-hdr" fill="#1e40af">VPN Redundancy: Dual Tunnels</text>
+      <text x="12" y="46" transform="translate(0,440)" class="txt">• Tunnel 1: 35.160.x.x (Active)</text>
+      <text x="12" y="64" transform="translate(0,440)" class="txt">• Tunnel 2: 52.24.x.x (Standby / ECMP)</text>
+      <text x="12" y="80" transform="translate(0,440)" class="txt">• Automatic BGP failover &lt; 5 seconds</text>
+    </g>
+  </g>
+
+  <!-- Middle: AWS Transit Gateway (The Hub) -->
+  <g transform="translate(380, 95)">
+    <rect width="420" height="715" rx="10" fill="#ffffff" stroke="#ff9900" stroke-width="2"/>
+    <rect width="420" height="34" rx="10" fill="#ff9900"/>
+    <text x="15" y="23" class="pill" font-size="13">🔄 CENTRAL HUB: AWS TRANSIT GATEWAY</text>
+
+    <g transform="translate(20, 50)">
+      <rect width="380" height="60" rx="6" fill="#fffaf0" stroke="#fbd38d"/>
+      <text x="15" y="22" class="sub-hdr" fill="#c05621">Transit Gateway Core Engine</text>
+      <text x="15" y="42" class="txt-bold">AWS ASN: 64512 | ECMP Support: Enabled | DNS: Enabled</text>
+
+      <!-- Route Table 1: Production -->
+      <rect x="0" y="80" width="380" height="180" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+      <rect x="0" y="80" width="380" height="26" fill="#bfdbfe"/>
+      <text x="15" y="98" class="rt-hdr">1. Production Route Table (tgw-rt-prod)</text>
+      <text x="15" y="125" class="txt-bold">Associated with: Workload VPC Attachment</text>
+      <text x="15" y="145" class="txt">• 10.1.0.0/16 ➔ Shared Services VPC Attachment</text>
+      <text x="15" y="165" class="txt">• 192.168.0.0/16 ➔ Site-to-Site VPN Attachment</text>
+      <text x="15" y="185" class="txt-bold" fill="#b91c1c">• 0.0.0.0/0 ➔ Blackholed (No default transit out)</text>
+      <text x="15" y="205" class="txt">• Propagates routes from Corporate On-Premises</text>
+      <text x="15" y="225" class="txt">• Isolates dev/prod environments from cross-leakage</text>
+
+      <!-- Route Table 2: Shared Services -->
+      <rect x="0" y="280" width="380" height="150" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+      <rect x="0" y="280" width="380" height="26" fill="#e2e8f0"/>
+      <text x="15" y="298" class="rt-hdr" fill="#334155">2. Shared Services Route Table (tgw-rt-shared)</text>
+      <text x="15" y="325" class="txt-bold">Associated with: Shared Services VPC Attachment</text>
+      <text x="15" y="345" class="txt">• 10.0.0.0/16 ➔ Workload VPC Attachment</text>
+      <text x="15" y="365" class="txt">• 192.168.0.0/16 ➔ VPN Attachment</text>
+      <text x="15" y="385" class="txt">• Allows centralized private endpoints resolution</text>
+      <text x="15" y="405" class="txt">• Receives mirrored packets for security inspection</text>
+
+      <!-- Route Table 3: VPN Policy -->
+      <rect x="0" y="450" width="380" height="190" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+      <rect x="0" y="450" width="380" height="26" fill="#d1fae5"/>
+      <text x="15" y="468" class="rt-hdr" fill="#065f46">3. Corporate VPN Route Table (tgw-rt-vpn)</text>
+      <text x="15" y="495" class="txt-bold">Associated with: IPsec VPN Attachment</text>
+      <text x="15" y="515" class="txt-bold" fill="#047857">• Permits ONLY Application Subnets:</text>
+      <text x="25" y="533" class="txt">10.0.10.0/24 (App AZ-A) &amp; 10.0.11.0/24 (App AZ-B)</text>
+      <text x="15" y="553" class="txt">• 10.1.10.0/24 ➔ Shared Endpoints</text>
+      <text x="15" y="573" class="txt-bold" fill="#b91c1c">• Database Subnets (10.0.20-21.0/24) NOT Propagated!</text>
+      <text x="25" y="591" class="txt">Prevents compromised on-prem hosts directly reaching DB</text>
+      <text x="15" y="611" class="txt">• Enforces strict zero-trust network boundaries</text>
+    </g>
+  </g>
+
+  <!-- Right: Connected AWS Spokes -->
+  <g transform="translate(840, 95)">
+    <!-- Spoke 1: Workload VPC -->
+    <rect width="320" height="345" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect width="320" height="34" rx="10" fill="#2563eb"/>
+    <text x="15" y="23" class="pill" font-size="13">☁️ SPOKE 1: WORKLOAD VPC</text>
+
+    <g transform="translate(15, 50)">
+      <rect width="290" height="70" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+      <text x="12" y="20" class="sub-hdr" fill="#1e40af">Primary VPC: 10.0.0.0/16</text>
+      <text x="12" y="38" class="txt">• Public Subnets: 10.0.0.0/24, 10.0.1.0/24</text>
+      <text x="12" y="56" class="txt">• Private App: 10.0.10.0/24, 10.0.11.0/24</text>
+
+      <rect x="0" y="85" width="290" height="85" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+      <text x="12" y="20" transform="translate(0,85)" class="sub-hdr" fill="#92400e">TGW Attachment Subnets</text>
+      <text x="12" y="38" transform="translate(0,85)" class="txt">• AZ-A: 10.0.250.0/24</text>
+      <text x="12" y="54" transform="translate(0,85)" class="txt">• AZ-B: 10.0.251.0/24</text>
+      <text x="12" y="72" transform="translate(0,85)" class="txt">• Dedicated Elastic Network Interfaces</text>
+
+      <rect x="0" y="185" width="290" height="85" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+      <text x="12" y="20" transform="translate(0,185)" class="sub-hdr" fill="#991b1b">Isolated DB Tier (Air-Gapped)</text>
+      <text x="12" y="38" transform="translate(0,185)" class="txt">• 10.0.20.0/24 &amp; 10.0.21.0/24</text>
+      <text x="12" y="54" transform="translate(0,185)" class="txt">• Completely hidden from TGW routing</text>
+      <text x="12" y="72" transform="translate(0,185)" class="txt">• Only reachable locally via App SG on 5432</text>
+    </g>
+
+    <!-- Spoke 2: Shared Services VPC -->
+    <g transform="translate(0, 370)">
+      <rect width="320" height="345" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+      <rect width="320" height="34" rx="10" fill="#475569"/>
+      <text x="15" y="23" class="pill" font-size="13">🛡️ SPOKE 2: SHARED SERVICES</text>
+
+      <g transform="translate(15, 50)">
+        <rect width="290" height="60" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+        <text x="12" y="20" class="sub-hdr">Shared VPC: 10.1.0.0/16</text>
+        <text x="12" y="40" class="txt">Centralized Security &amp; VPC Endpoints</text>
+
+        <rect x="0" y="75" width="290" height="90" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="12" y="20" transform="translate(0,75)" class="sub-hdr">VPC Endpoints (10.1.10.0/24)</text>
+        <text x="12" y="38" transform="translate(0,75)" class="txt">• AWS PrivateLink Interface Endpoints</text>
+        <text x="12" y="54" transform="translate(0,75)" class="txt">• Reached privately by all spoke VPCs</text>
+        <text x="12" y="72" transform="translate(0,75)" class="txt">• Eliminates per-VPC NAT &amp; Endpoint costs</text>
+
+        <rect x="0" y="180" width="290" height="95" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="12" y="20" transform="translate(0,180)" class="sub-hdr">Traffic Mirroring (10.1.20.0/24)</text>
+        <text x="12" y="38" transform="translate(0,180)" class="txt">• Out-of-band packet inspection</text>
+        <text x="12" y="54" transform="translate(0,180)" class="txt">• Suricata / Zeek IDS analyzers</text>
+        <text x="12" y="72" transform="translate(0,180)" class="txt">• Deep packet capture for incident forensics</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Connectors between OnPrem, TGW, and Spokes -->
+  <!-- VPN to TGW -->
+  <path d="M 340 380 L 380 380" stroke="#059669" stroke-width="4" stroke-dasharray="6,4"/>
+  <rect x="330" y="350" width="60" height="20" rx="4" fill="#059669"/>
+  <text x="335" y="364" class="pill" font-size="9">IPSEC VPN</text>
+
+  <!-- TGW to Spoke 1 -->
+  <path d="M 800 250 L 840 250" stroke="#ff9900" stroke-width="4"/>
+  <text x="795" y="240" font-family="'Segoe UI', Arial, sans-serif" font-size="10" font-weight="bold" fill="#ff9900">Attachment</text>
+
+  <!-- TGW to Spoke 2 -->
+  <path d="M 800 550 L 840 550" stroke="#ff9900" stroke-width="4"/>
+  <text x="795" y="540" font-family="'Segoe UI', Arial, sans-serif" font-size="10" font-weight="bold" fill="#ff9900">Attachment</text>
+
+</svg>
